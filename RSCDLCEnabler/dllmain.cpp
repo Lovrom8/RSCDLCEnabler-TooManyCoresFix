@@ -2,7 +2,7 @@
 #include <fstream>
 #include <iostream>
 #include <thread>
-#include <windows.h> 
+#include <windows.h>
 #include "MemUtil.h"
 #include "DualLogger.h"
 #include "VirtualMemory.h"
@@ -25,7 +25,10 @@ void CreateConsole() {
 }
 
 void LetMePlayCDLCEvenThoughIDontHaveCherubRock(uint32_t BaseTextAddress) {
-	uint8_t* AppIdCheckOffset = MemUtil.FindPattern(BaseTextAddress, VirtualMemory.GetTextSectionLength(), (uint8_t*)"\x8B\x90\x00\x00\x00\x00\x56\xFF\xD2\x84\xC0\x75\x38", "xx????xxxxxxx"); // 0x008CA6FC | same instructions, wrong place - 0x00EE9D5C 
+	uint8_t* AppIdCheckOffset = MemUtil.FindPattern(BaseTextAddress,
+                                                    VirtualMemory.GetTextSectionLength(),
+                                                    (uint8_t*)"\x8B\x90\x00\x00\x00\x00\x56\xFF\xD2\x84\xC0\x75\x38",
+                                                    (char*) "xx????xxxxxxx"); // 0x008CA6FC | same instructions, wrong place - 0x00EE9D5C
 
 	if (AppIdCheckOffset) {
 		AppIdCheckOffset += 0xB;
@@ -38,7 +41,7 @@ void LetMePlayCDLCEvenThoughIDontHaveCherubRock(uint32_t BaseTextAddress) {
 			std::cout << "Expected byte found." << std::endl;
 		}
 
-		if (MemUtil.PatchAdr((char*)AppIdCheckOffset, "\xEB", 1)) {
+		if (MemUtil.PatchAdr((char*)AppIdCheckOffset, (void*) "\xEB", 1)) {
 			if (*(byte*)AppIdCheckOffset == 0xEB)
 			{
 				std::cout << "App ID check patched." << std::endl;
@@ -64,10 +67,10 @@ void PatchSongKeyLookupTable() {
 	uint32_t BaseTextAddress = VirtualMemory.GetTextSectionAddress();
 
 	const char* sig = "\x74\x00\x83\xC1\x00\x81\xF9\x00\x00\x00\x00\x72";
-	char* mask = "x?xx?xx????x";
+	char* mask = (char*)"x?xx?xx????x";
 
 	DWORD patchAdr = (DWORD)MemUtil.FindPattern(BaseTextAddress, VirtualMemory.GetTextSectionLength(), (uint8_t*)sig, mask);
-	if (MemUtil.PatchAdr((char*)patchAdr, "\xEB", 1)) {
+	if (MemUtil.PatchAdr((char*)patchAdr, (void*) "\xEB", 1)) {
 		std::cout << "Patched song key lookup successfully!" << std::endl;
 	}
 	else {
@@ -105,7 +108,7 @@ DWORD WINAPI MainThread(void*) {
 		Sleep(1000);
 	}
 
-	VerifySignatureOffset = MemUtil.FindPattern(BaseTextAddress, VirtualMemory.GetTextSectionLength(), (uint8_t*)"\x8B\x45\xFC\x2B\xD8\x03\x45\xF8\x56\x53\x50", "xxxxxxxxxxx");
+	VerifySignatureOffset = MemUtil.FindPattern(BaseTextAddress, VirtualMemory.GetTextSectionLength(), (uint8_t*)"\x8B\x45\xFC\x2B\xD8\x03\x45\xF8\x56\x53\x50", (char*)"xxxxxxxxxxx");
 	if (VerifySignatureOffset) {
 		VerifySignatureOffset += 0x13;
 
@@ -122,7 +125,7 @@ DWORD WINAPI MainThread(void*) {
 
 		std::cout << "Patching signature verification..." << std::endl;
 
-		if (MemUtil.PatchAdr((char*)VerifySignatureOffset, "\xB3\x01", 2)) {
+		if (MemUtil.PatchAdr((char*)VerifySignatureOffset, (void*) "\xB3\x01", 2)) {
 			if (*(byte*)VerifySignatureOffset == 0xB3 && *(byte*)(VerifySignatureOffset + 0x1) == 0x01)
 			{
 				std::cout << "Patched successfully!" << std::endl;
@@ -154,7 +157,7 @@ void Initialize(void) {
 }
 
 void SetBitmask() {
-	DWORD_PTR bitmask = 0x7FFFFFFF; // 7FFFFFFF = 1111111111111111111111111111111 in binary, so 31 one's -> 31 max 
+	DWORD_PTR bitmask = 0x7FFFFFFF; // 7FFFFFFF = 1111111111111111111111111111111 in binary, so 31 one's -> 31 max
 	unsigned long coreCount = std::thread::hardware_concurrency();
 
 	if (coreCount >= 31)
