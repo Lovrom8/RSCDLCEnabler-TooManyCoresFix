@@ -9,7 +9,9 @@
 
 typedef NTSTATUS(WINAPI* Type_NtProtectVirtualMemory)(HANDLE /*ProcessHandle*/, LPVOID* /*BaseAddress*/, SIZE_T* /*NumberOfBytesToProtect*/, ULONG /*NewAccessProtection*/, PULONG /*OldAccessProtection*/);
 
-EXTERN_C NTSTATUS NtProtectVirtualMemory(
+// NTAPI (__stdcall) is required so the 32-bit x86 symbol decorates as
+// _NtProtectVirtualMemory@20 (matching ntdll.lib) and cleans up the stack properly.
+EXTERN_C NTSTATUS NTAPI NtProtectVirtualMemory(
 	IN HANDLE ProcessHandle,
 	IN OUT PVOID* BaseAddress,
 	IN OUT PSIZE_T RegionSize,
@@ -17,7 +19,7 @@ EXTERN_C NTSTATUS NtProtectVirtualMemory(
 	OUT PULONG OldProtect
 );
 
-class cVirtualMemory 
+class cVirtualMemory
 {
 public:
 	NTSTATUS NtProtectVirtualMemoryDirect(IN HANDLE process, IN OUT void** baseAddress, IN OUT size_t* size, IN uint32_t newProtection, OUT uint32_t* oldProtection);
